@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="ja">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+    body {
+        background-color: #080d19;
+        color: #e2e8f0;
+        font-family: "Segoe UI", sans-serif;
+        margin: 0;
+        padding: 30px;
+    }
+    h1 {
+        color: #a78bfa;
+        font-size: 32px;
+        letter-spacing: 2px;
+    }
+    h2 {
+        color: #a78bfa;
+        font-size: 20px;
+        margin-top: 30px;
+    }
+    p {
+        line-height: 1.6;
+    }
+
+
+label {
+    display: block;
+    color: #94a3b8;
+    font-size: 13px;
+    font-weight: bold;
+    margin-top: 16px;
+    margin-bottom: 6px;
+}
+
+select, textarea {
+    background-color: #131c2e;
+    color: #e2e8f0;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 14px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+select:focus, textarea:focus {
+    outline: none;
+    border-color: #a78bfa;
+    box-shadow: 0 0 8px #8b5cf644;
+}
+
+button {
+    background-color: #7c3aed;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 18px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 12px;
+    transition: 0.2s;
+}
+
+button:hover {
+    background-color: #6d28d9;
+    transform: translateY(-2px);
+}
+
+#logButton {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, #7c3aed, #2563eb);
+}
+
+#cancelButton {
+    background-color: #334155;
+}
+
+.card {
+    background-color: #131c2e;
+    border: 1px solid #334155;
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 20px #00000033;
+}
+
+.card h2 {
+    margin-top: 0;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #334155;
+}
+
+.card p {
+    margin: 10px 0;
+}
+
+.dashboard {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    align-items: start;
+}
+
+.dashboard .card {
+    margin-bottom: 0;
+    min-width: 0;
+}
+
+.input-card {
+    grid-column: 1;
+    grid-row: 1 / 3;
+}
+
+.overview-card {
+    grid-column: 2 / 4;
+    grid-row: 1;
+}
+
+.turn-card {
+    grid-column: 2 / 4;
+    grid-row: 2;
+}
+
+.matchup-card {
+    grid-column: 1;
+    grid-row: 3;
+}
+
+.rca-card {
+    grid-column: 2;
+    grid-row: 3;
+}
+
+.history-card {
+    grid-column: 3;
+    grid-row: 3;
+}
+
+@media (max-width: 1000px) {
+    .dashboard {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard .card {
+        grid-column: auto;
+        grid-row: auto;
+    }
+}
+
+#history {
+    list-style: none;
+    padding: 0;
+    max-height: 500px;
+    overflow-y: auto;
+}
+
+#history li {
+    background-color: #1a2438;
+    border-radius: 8px;
+    padding: 14px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+#history .victory {
+    border-left: 4px solid #34d399;
+}
+
+#history .defeat {
+    border-left: 4px solid #fb7185;
+}
+
+#history button {
+    padding: 6px 12px;
+    font-size: 12px;
+    margin-left: 6px;
+    margin-top: 8px;
+}
+
+.edit-button {
+    background-color: #1e3a5f;
+    color: #38bdf8;
+}
+
+.edit-button:hover {
+    background-color: #254b78;
+}
+
+.delete-button {
+    background-color: #42202c;
+    color: #fb7185;
+}
+
+.delete-button:hover {
+    background-color: #632b3c;
+}
+
+.reset-button {
+    background-color: transparent;
+    color: #fb7185;
+    border: 1px solid #fb7185;
+}
+
+.reset-button:hover {
+    background-color: #42202c;
+}
+
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.kpi {
+    background-color: #1a2438;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 18px;
+    text-align: center;
+}
+
+.kpi span {
+    color: #94a3b8;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+.kpi p {
+    font-size: 32px;
+    font-weight: bold;
+    margin: 10px 0 0;
+}
+
+#totalMatches {
+    color: #e2e8f0;
+}
+
+#wins {
+    color: #34d399;
+}
+
+#losses {
+    color: #fb7185;
+}
+
+#winRate {
+    color: #a78bfa;
+}
+
+.win-chart {
+    width: 220px;
+    max-width: 100%;
+    margin: 24px auto 0;
+}
+
+@media (max-width: 600px) {
+    .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+</style>
+
+<head>
+	<meta charset="UTF-8">
+	<title>SV WB BATTLE LAB</title>
+</head>
+<body>
+	<h1>SV WB BATTLE LAB</h1>
+<div class="dashboard">
+<div class="card input-card">
+	<h2>Competitive Performance Analytics</h2>
+
+	<label>My Class</label>
+	<select id="myClass">
+		<option value="エルフ">エルフ</option>
+		<option value="ロイヤル">ロイヤル</option>
+		<option value="ドラゴン">ドラゴン</option>
+		<option value="ナイトメア">ナイトメア</option>
+		<option value="ビショップ">ビショップ</option>
+		<option value="ネメシス">ネメシス</option>
+		<option value="ウィッチ">ウィッチ</option>
+	</select>
+
+	<label>Opponent Class</label>
+	<select id="opponentClass">
+		<option value="エルフ">エルフ</option>
+		<option value="ロイヤル">ロイヤル</option>
+		<option value="ドラゴン">ドラゴン</option>
+		<option value="ナイトメア">ナイトメア</option>
+		<option value="ビショップ">ビショップ</option>
+		<option value="ネメシス">ネメシス</option>
+		<option value="ウィッチ">ウィッチ</option>
+	</select>
+
+	<label>Turn Order</label>
+	<select id="turnOrder">
+		<option value="先攻">先攻</option>
+		<option value="後攻">後攻</option>
+	</select>
+
+	<label>Result</label>
+	<select id="result" onchange="toggleRCA()">
+		<option value="VICTORY">VICTORY</option>
+		<option value="DEFEAT">DEFEAT</option>
+	</select>
+	
+	<div id="rcaSection">
+
+	<label>Root Cause</label>
+	<select id="rootCause">
+		<option value="">選択なし</option>
+		<option>Mulligan</option>
+		<option>Play Order</option>
+		<option>Resource Management</option>
+		<option>Missed Lethal</option>
+		<option>Damage Prediction</option>
+		<option>Matchup Knowledge</option>
+		<option>Deck Building</option>
+		<option>RNG</option>
+		<option>Unknown</option>
+	</select>
+
+	<label>RCA Notes</label>
+	<textarea id="rcaNotes"></textarea>
+	 </div>
+
+	<button id="logButton" onclick="logMatch()">Log Match</button>
+	<button id="cancelButton" onclick"cancelEdit()S18:25 2026/12/2918:25 2026/12/2918:25 2026/12/2918:25 2026/12/29" style"display: none;>
+		Cancel Edit
+	</button>
+</div>
+
+<div class="card rca-card">
+	<h2>Root Cause Analysis</h2>
+	<p id="totalDefeats"></p>
+	<ul id="rcaStats"></ul>
+
+	<div style="width: 500px; max-width: 100%;">
+		<canvas id="rcaChart"></canvas>
+	</div>
+</div>
+
+<div class="card history-card">
+	<h2>Match History</h2>
+	<button class="reset-button" onclick="resetMatches()">
+    		Delete All Matches
+	</button>
+	<ul id="history"></ul>
+</div>	
+
+<div class="card overview-card">
+
+    <h2>Performance Overview</h2>
+
+    <div class="kpi-grid">
+
+        <div class="kpi">
+            <span>TOTAL MATCHES</span>
+            <p id="totalMatches">0</p>
+        </div>
+
+        <div class="kpi">
+            <span>VICTORIES</span>
+            <p id="wins">0</p>
+        </div>
+
+        <div class="kpi">
+            <span>DEFEATS</span>
+            <p id="losses">0</p>
+        </div>
+
+        <div class="kpi">
+            <span>WIN RATE</span>
+            <p id="winRate">0%</p>
+        </div>
+
+    </div>
+
+    <div class="win-chart">
+        <canvas id="winRateChart"></canvas>
+    </div>
+
+</div>
+<div class="card turn-card">
+	<h2>Turn Order Analysis</h2>
+	<p id="firstWinRate">先攻勝率：0%</p>
+	<p id="secondWinRate">後攻勝率：0%</p>
+</div>
+
+<div class="card matchup-card">
+	<h2>Matchup Analysis</h2>
+	<ul id="matchupStats"></ul>
+
+	<div style="width: 500px; max-width: 100%;">
+    	<canvas id="matchupChart"></canvas>
+	</div>
+</div>
+</div>
+	
+		
+<script>
+
+	Chart.defaults.color = "#94a3b8";
+	Chart.defaults.borderColor = "#334155";
+	Chart.defaults.font.family = "Segoe UI";
+	Chart.defaults.font.size = 13;
+
+	let matches = JSON.parse(localStorage.getItem("svMatches") ?? "[]");
+	let editingIndex = null;
+
+	function logMatch(){
+		let myClass = document.getElementById("myClass").value;
+		let opponentClass = document.getElementById("opponentClass").value;
+		let turnOrder = document.getElementById("turnOrder").value;
+		let result = document.getElementById("result").value;
+		let rootCause = document.getElementById("rootCause").value;
+		let rcaNotes = document.getElementById("rcaNotes").value;
+
+
+		let match ={
+			myClass: myClass,
+			opponentClass: opponentClass,
+			turnOrder: turnOrder,
+			result: result,
+			rootCause: rootCause,
+			rcaNotes: rcaNotes
+		};
+	
+		if(editingIndex === null){
+			matches.push(match);
+		}else{
+			matches[editingIndex] = match;
+		}
+
+		localStorage.setItem("svMatches", JSON.stringify(matches));	
+		cancelEdit();
+		updateDashboard();
+	}
+
+	function renderHistory(){
+		document.getElementById("history").innerHTML = "";
+
+		matches.forEach(function(match, index){
+			
+			let li = document.createElement("li");
+
+			if(match.result === "VICTORY"){
+    				li.className = "victory";
+			}else{
+    				li.className = "defeat";
+			}
+
+			li.textContent = match.myClass + " vs " + match.opponentClass + " / " + match.turnOrder + " / " + match.result;
+			if(match.result === "DEFEAT"){
+				li.textContent += " / RCA: " + (match.rootCause || "N/A");
+				li.textContent += " / RCA Notes: " + (match.rcaNotes || "なし");
+			} 
+
+			let editButton = document.createElement("button");
+			editButton.textContent = "編集";
+			editButton.className = "edit-button";
+
+			editButton.onclick = function(){
+				editMatch(index);
+				
+			};
+
+			li.appendChild(editButton);
+
+			let deleteButton = document.createElement("button");
+			deleteButton.textContent = "削除";
+			deleteButton.className = "delete-button";
+
+			deleteButton.onclick = function(){
+				if(confirm("この試合を削除しますか？")){
+
+				matches.splice(index, 1);
+				localStorage.setItem("svMatches", JSON.stringify(matches));
+
+				cancelEdit();
+				updateDashboard();
+				}
+			};
+			li.appendChild(deleteButton);
+	
+			document.getElementById("history").appendChild(li);
+	
+		});
+	}
+
+	function editMatch(index){
+		editingIndex = index;
+		let match = matches[index];
+
+    			document.getElementById("myClass").value = match.myClass;
+    			document.getElementById("opponentClass").value = match.opponentClass;
+    			document.getElementById("turnOrder").value = match.turnOrder;
+    			document.getElementById("result").value = match.result;
+    			document.getElementById("rootCause").value = match.rootCause || "";
+    			document.getElementById("rcaNotes").value = match.rcaNotes || "";
+
+    			document.getElementById("logButton").textContent = "Save Changes";
+    			document.getElementById("cancelButton").style.display = "inline-block";
+
+    		toggleRCA();
+
+    		window.scrollTo(0, 0);
+	}
+
+	function cancelEdit(){
+    		editingIndex = null;
+    			document.getElementById("logButton").textContent = "Log Match";
+    			document.getElementById("cancelButton").style.display = "none";
+    			document.getElementById("rootCause").value = "";
+    			document.getElementById("rcaNotes").value = "";
+    		toggleRCA();
+	}
+
+	function resetMatches(){
+    		if(confirm("すべての試合データを削除しますか？")){
+        	matches = [];
+        	localStorage.setItem("svMatches", JSON.stringify(matches));
+        	cancelEdit();
+        	updateDashboard();
+    		}	
+
+	}
+
+	function toggleRCA(){
+    		let result = document.getElementById("result").value;
+
+    		if(result === "DEFEAT"){
+        	document.getElementById("rcaSection").style.display = "block";
+    	}else{
+        	document.getElementById("rcaSection").style.display = "none";
+    		}
+
+	}
+
+	function updateStats(){
+		let total = matches.length;
+		
+		let wins = matches.filter(function(match){
+			return match.result === "VICTORY";
+		}).length;
+		let losses = matches.filter(function(match){
+			return match.result === "DEFEAT";
+		}).length;
+		let winRate = 0;
+		if(total > 0){
+			winRate = wins / total * 100;
+		}
+
+	document.getElementById("totalMatches").textContent = total;
+	document.getElementById("wins").textContent = wins;
+	document.getElementById("losses").textContent = losses;
+	document.getElementById("winRate").textContent = winRate.toFixed(1) + "%";
+	}
+
+	function updateTurnStats(){
+		let firstMatches = matches.filter(function(match){
+			return match.turnOrder === "先攻";
+		});
+		let secondMatches = matches.filter(function(match){
+			return match.turnOrder === "後攻";
+		});
+		let firstTotal = firstMatches.length;
+		let secondTotal = secondMatches.length;
+		let firstWins = firstMatches.filter(function(match){
+			return match.result === "VICTORY";
+		}).length;
+		let firstLosses = firstTotal - firstWins;
+		let secondWins = secondMatches.filter(function(match){
+			return match.result === "VICTORY";
+		}).length;
+		let secondLosses = secondTotal - secondWins;
+
+		let firstWinRate = 0;
+		if(firstTotal > 0){
+			firstWinRate = firstWins / firstTotal * 100;
+		}
+		let secondWinRate = 0;
+		if(secondTotal > 0){
+			secondWinRate = secondWins / secondTotal * 100;
+		}
+
+	document.getElementById("firstWinRate").textContent = 
+		"先攻勝率：" + firstWinRate.toFixed(1) + "% (" +
+		firstTotal + "戦" +
+		firstWins + "勝" +
+		firstLosses + "敗) ";
+	document.getElementById("secondWinRate").textContent = 
+		"後攻勝率：" + secondWinRate.toFixed(1) + "% (" +
+		secondTotal + "戦" +
+		secondWins + "勝" +
+		secondLosses + "敗) ";
+ 
+	}
+	
+	function updateMatchupStats(){
+		let matchupStats = document.getElementById("matchupStats");
+		matchupStats.innerHTML = "";
+		let classes = [
+			"エルフ",
+			"ロイヤル",
+			"ウィッチ",
+			"ドラゴン",
+			"ナイトメア",
+			"ビショップ",
+			"ネメシス"
+		];
+		classes.forEach(function(className){
+		let classMatches = matches.filter(function(match){
+			return match.opponentClass === className;
+		});
+
+		let classTotal = classMatches.length;
+		let classWins = classMatches.filter(function(match){
+			return match.result === "VICTORY";
+		}).length;
+		let classLosses = classTotal - classWins;
+		
+		let classWinRate = 0;
+		if(classTotal > 0){
+			classWinRate = classWins / classTotal * 100;
+		}
+		let li = document.createElement("li");
+		li.textContent = 
+			className + "：" +
+			classWinRate.toFixed(1) + "%(" +
+		classTotal + "戦" +
+		classWins + "勝" +
+		classLosses + "敗) ";
+
+		matchupStats.appendChild(li);
+	});		
+	}
+	
+	function updateRCAStats(){
+		let rcaStats = document.getElementById("rcaStats");
+		rcaStats.innerHTML = "";
+
+		let causes = [ 
+		"Mulligan",
+		"Play Order",
+        	"Resource Management",
+        	"Missed Lethal",
+        	"Damage Prediction",
+        	"Matchup Knowledge",
+        	"Deck Building",
+        	"RNG",
+        	"Unknown",
+		"Unrecorded"
+		];
+		
+		let defeatMatches = matches.filter(function(match){
+    		return match.result === "DEFEAT";
+		});
+		let totalDefeats = defeatMatches.length;
+		document.getElementById("totalDefeats").textContent = "総敗北数：" + totalDefeats;
+	causes.forEach(function(cause){
+		let causeMatches = defeatMatches.filter(function(match){
+			return (match.rootCause || "Unrecorded") === cause;
+		});
+		let causeTotal = causeMatches.length;
+		let causeRate = 0;
+		if(totalDefeats > 0){
+			causeRate = causeTotal / totalDefeats * 100;
+		}
+		let li = document.createElement("li");
+			li.textContent = cause + " : " + causeTotal + "件(" + causeRate.toFixed(1) + "%)";
+		rcaStats.appendChild(li);
+	});
+	}
+	
+	let winRateChart = null;
+	function updateWinRateChart(){
+		let wins = matches.filter(function(match){
+			return match.result === "VICTORY";
+		}).length;
+
+		let losses = matches.filter(function(match){
+			return match.result === "DEFEAT";
+		}).length;
+		
+		if(winRateChart !== null){
+			winRateChart.destroy();
+		}
+		winRateChart = new Chart(document.getElementById("winRateChart"), {
+			type: "doughnut",
+			data: {
+				labels: ["Victory", "Defeat"],
+				datasets: [{
+					data: [wins, losses],
+					backgroundColor: ["#34d399", "#fb7185"],
+					borderWidth: 0
+				}]
+			}
+		});
+	}
+
+	let matchupChart = null;
+	function updateMatchupChart(){
+		let classes = [
+		 "エルフ",
+       		 "ロイヤル",
+        	 "ウィッチ",
+        	 "ドラゴン",
+        	 "ナイトメア",
+        	 "ビショップ",
+        	 "ネメシス"
+    		];
+	let winRates = [];
+	let colors = [];
+	
+	classes.forEach(function(className){
+		let classMatches = matches.filter(function(match){
+			return match.opponentClass === className;
+		});
+		let classTotal = classMatches.length;
+		let classWins = classMatches.filter(function(match){
+			return match.result === "VICTORY";
+		}).length;
+		let classWinRate = null;
+		if(classTotal > 0){
+			classWinRate = classWins / classTotal * 100;
+		}
+		winRates.push(classWinRate);
+		if(classWinRate === null){
+			colors.push("#9ca3af");
+		}else if(classWinRate >= 50){
+			colors.push("#22c55e");
+		}else{
+			colors.push("#ef4444");
+		}
+	 });
+
+		
+		if(matchupChart !== null){
+    			matchupChart.destroy();
+		}
+			
+		matchupChart = new Chart(document.getElementById("matchupChart"), {
+			type: "bar",
+			data: {
+				labels: classes,
+				datasets: [{
+					label: "Win Rate (%)",
+					data: winRates,
+					backgroundColor: colors
+        			}]
+			},
+			options: {
+				indexAxis: "y",
+				scales: {
+					x: {
+						min: 0,
+						max: 100
+					}
+				}
+			}
+	});
+	}
+
+	let rcaChart = null;
+	function updateRCAChart(){
+		let causes = [
+			"Mulligan",
+			"Play Order",
+        		"Resource Management",
+        		"Missed Lethal",
+        		"Damage Prediction",
+        		"Matchup Knowledge",
+        		"Deck Building",
+        		"RNG",
+        		"Unknown",
+        		"Unrecorded"
+		
+			];
+	let causeCounts = [];
+	let defeatMatches = matches.filter(function(match){
+		return match.result === "DEFEAT";
+	});
+	causes.forEach(function(cause){
+		let causeMatches = defeatMatches.filter(function(match){
+			return (match.rootCause || "Unrecorded") === cause;
+		});
+		let causeTotal = causeMatches.length;
+		causeCounts.push(causeTotal);
+	});
+	if(rcaChart !== null){
+		rcaChart.destroy();
+	}
+	rcaChart = new Chart(document.getElementById("rcaChart"), {
+	type: "bar",
+	data:{
+		labels: causes,
+		datasets: [{
+			label: "Defeat Count",
+			data: causeCounts,
+			backgroundColor: "#8b5cf6"
+		}]
+	},
+	options: {
+		indexAxis: "y",
+		scales: {
+			x: {
+				min: 0,
+				ticks: {
+					stepSize: 1
+				}
+			}
+		}
+	}
+	
+	});
+	}
+	
+function updateDashboard(){
+
+	updateStats();
+	updateTurnStats();
+	updateMatchupStats();
+	updateRCAStats();
+	updateWinRateChart();
+	updateMatchupChart();
+	updateRCAChart();
+	renderHistory();
+}
+updateDashboard();
+cancelEdit();
+			
+</script>
+
+</body>
+</html>
